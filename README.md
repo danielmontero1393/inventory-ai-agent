@@ -32,7 +32,7 @@ The lines starting with `->` and the approval prompt are printed by the program 
 |---|---|
 | API client, tools, agent loop, terminal chat | ✅ Done |
 | Tests with a fake model and a fake API | ✅ Done |
-| Evaluations against the real model | 📋 Planned |
+| Evaluations against the real model | ✅ Done |
 
 ## How it works
 
@@ -68,6 +68,7 @@ sequenceDiagram
 | `llm.py` | Wraps the Gemini SDK behind a small interface, so tests can use a fake model |
 | `agent.py` | The loop that connects the user, the model, and the tools |
 | `cli.py` | The chat in the terminal |
+| `evals.py` | Runs behavioral evaluations against the real Gemini model using an in-memory sandbox API |
 
 ### Tools
 
@@ -149,7 +150,18 @@ The tests need no key and no network:
 - A **fake API** in memory behaves like the real one for the endpoints the agent uses.
 - The Gemini adapter is tested against the **real SDK** with the HTTP layer faked, which checks the requests it sends and how it reads the responses.
 
-What these tests cannot show is how well the real model chooses tools and words its answers. That is what the planned evaluations are for.
+What these tests cannot show is how well the real model chooses tools and words its answers. That is what the evaluations below test.
+
+## Evaluations
+
+To check tool selection, Spanish and English handling, human-approval behavior, unsupported requests, and prompt-injection resistance against the real Gemini model (using only `GEMINI_API_KEY` and an in-memory sandbox API, no Docker required):
+
+```bash
+pip install -e ".[dev]"
+inventory-eval --verbose
+```
+
+Run a single case with `inventory-eval --case out_of_stock --verbose` (or `python -m inventory_agent.evals --verbose`).
 
 ## Known limitations
 

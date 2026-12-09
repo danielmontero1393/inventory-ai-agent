@@ -7,12 +7,24 @@ from dataclasses import dataclass, field
 
 from dotenv import find_dotenv, load_dotenv
 
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_API_URL = "http://localhost:8080"
 
 
 class ConfigError(Exception):
     """A required setting is missing."""
+
+
+def read_gemini_config() -> tuple[str, str]:
+    """Reads only the Gemini API key and model name (used by real-model evaluations)."""
+    load_dotenv(find_dotenv(usecwd=True))
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise ConfigError(
+            "Missing setting: GEMINI_API_KEY. Copy .env.example to .env and fill it in."
+        )
+    model = os.getenv("GEMINI_MODEL", "").strip() or DEFAULT_MODEL
+    return api_key, model
 
 
 @dataclass(frozen=True)

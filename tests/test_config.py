@@ -1,6 +1,12 @@
 import pytest
 
-from inventory_agent.config import DEFAULT_API_URL, DEFAULT_MODEL, ConfigError, Settings
+from inventory_agent.config import (
+    DEFAULT_API_URL,
+    DEFAULT_MODEL,
+    ConfigError,
+    Settings,
+    read_gemini_config,
+)
 
 VARIABLES = [
     "GEMINI_API_KEY",
@@ -69,3 +75,11 @@ def test_never_prints_secrets(monkeypatch):
     assert "key-123" not in printed
     assert "agent-password-123" not in printed
     assert "agent@example.com" in printed
+
+
+def test_read_gemini_config_requires_only_gemini_key(monkeypatch):
+    with pytest.raises(ConfigError, match="GEMINI_API_KEY"):
+        read_gemini_config()
+
+    monkeypatch.setenv("GEMINI_API_KEY", "key-only")
+    assert read_gemini_config() == ("key-only", DEFAULT_MODEL)

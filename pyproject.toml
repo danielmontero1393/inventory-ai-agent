@@ -25,6 +25,7 @@ dev = [
 [project.scripts]
 # After "pip install -e .", the command "inventory-agent" starts the chat.
 inventory-agent = "inventory_agent.cli:main"
+inventory-eval = "inventory_agent.evals:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
